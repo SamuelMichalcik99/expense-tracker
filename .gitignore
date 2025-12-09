@@ -1,0 +1,23 @@
+# Node modules
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+backend/.env
+frontend/.env
+
+# SQLite DB
+backend/dev.db
+
+# Logs
+*.log
+
+# Build output
+backend/dist/
+frontend/dist/
+
+# VSCode
+.vscode/
+
+# backup migracia + db
+backend/backup
