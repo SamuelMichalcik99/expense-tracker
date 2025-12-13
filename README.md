@@ -8,8 +8,7 @@ Používateľ sa zaregistruje, prihlási, vytvára vlastné kategórie príjmov/
 - Frontend (Vercel): **https://expense-tracker-khaki-chi-83.vercel.app/**
 - Backend API (Render): **https://expense-tracker-y6g7.onrender.com/**
   - Healthcheck: `GET /api/health` → `{ "status": "ok" }`
-
-----------
+  - 
 
 ## Funkcie
 
@@ -29,7 +28,6 @@ Používateľ sa zaregistruje, prihlási, vytvára vlastné kategórie príjmov/
 - Základné unit a integračné testy backendu (Jest + Supertest)
 - Základné testy frontendu (Vitest + React Testing Library)
 
-----------
 
 ## Technologický stack
 
@@ -64,7 +62,6 @@ Používateľ sa zaregistruje, prihlási, vytvára vlastné kategórie príjmov/
 - **Backend + PostgreSQL** – Render
 - **Frontend** – Vercel
 
---------------------
 
 ## Vypracovali:
 
