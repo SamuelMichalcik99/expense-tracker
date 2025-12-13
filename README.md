@@ -1,4 +1,4 @@
-# Simple Expense Tracker (SET)
+# Expense Tracker (ET)
 
 Jednoduchá full-stack webová aplikácia na sledovanie osobných financií.  
 Používateľ sa zaregistruje, prihlási, vytvára vlastné kategórie príjmov/výdavkov, pridáva transakcie a vidí prehľad na dashboarde vrátane základných grafov.
