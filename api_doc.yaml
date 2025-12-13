@@ -1,0 +1,464 @@
+openapi: 3.0.3
+info:
+  title: Expense Tracker API
+  description: "Jednoduché REST API pre správu používateľov, kategórií a transakcií."
+  contact:
+    email: you@your-company.com
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+servers:
+- url: https://expense-tracker-y6g7.onrender.com/api
+  description: Production (Render)
+- url: http://localhost:4000/api
+  description: Local development
+tags:
+- name: admins
+  description: Secured Admin-only calls
+- name: developers
+  description: Operations available to regular developers
+- name: auth
+  description: Authentication operations
+- name: categories
+  description: Category management
+- name: transactions
+  description: Transaction management
+- name: health
+  description: Health check endpoint
+paths:
+  /health:
+    get:
+      tags:
+      - health
+      summary: Healthcheck
+      responses:
+        "200":
+          description: Server beží
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+  /auth/register:
+    post:
+      tags:
+      - auth
+      summary: Registrácia používateľa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_register_body"
+        required: true
+      responses:
+        "201":
+          description: Registrácia úspešná
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_201"
+        "400":
+          description: Neplatná požiadavka
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/login:
+    post:
+      tags:
+      - auth
+      summary: Prihlásenie používateľa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_login_body"
+        required: true
+      responses:
+        "200":
+          description: Prihlásenie úspešné
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_201"
+        "400":
+          description: Neplatné prihlasovacie údaje
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /categories:
+    get:
+      tags:
+      - categories
+      summary: Zoznam kategórií používateľa
+      responses:
+        "200":
+          description: Zoznam kategórií
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - categories
+      summary: Vytvorenie kategórie
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/categories_body"
+        required: true
+      responses:
+        "201":
+          description: Kategória vytvorená
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          description: Neplatná požiadavka
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+  /categories/{id}:
+    delete:
+      tags:
+      - categories
+      summary: Zmazanie kategórie
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        "204":
+          description: Kategória zmazaná
+        "400":
+          description: Neplatné ID alebo kategória má transakcie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Kategória neexistuje
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+  /transactions:
+    get:
+      tags:
+      - transactions
+      summary: Zoznam transakcií používateľa
+      responses:
+        "200":
+          description: Zoznam transakcií
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - transactions
+      summary: Vytvorenie transakcie
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/transactions_body"
+        required: true
+      responses:
+        "201":
+          description: Transakcia vytvorená
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          description: Neplatná požiadavka
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+  /transactions/{id}:
+    delete:
+      tags:
+      - transactions
+      summary: Zmazanie transakcie
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        "204":
+          description: Transakcia zmazaná
+        "400":
+          description: Neplatné ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Transakcia neexistuje
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Neautorizované
+      security:
+      - bearerAuth: []
+  /inventory:
+    get:
+      tags:
+      - developers
+      summary: searches inventory
+      description: |
+        By passing in the appropriate options, you can search for
+        available inventory in the system
+      operationId: searchInventory
+      parameters:
+      - name: searchString
+        in: query
+        description: pass an optional search string for looking up inventory
+        required: false
+        schema:
+          type: string
+      - name: skip
+        in: query
+        description: number of records to skip for pagination
+        required: false
+        schema:
+          minimum: 0
+          type: integer
+          format: int32
+      - name: limit
+        in: query
+        description: maximum number of records to return
+        required: false
+        schema:
+          maximum: 50
+          minimum: 0
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: search results matching criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+        "400":
+          description: bad input parameter
+    post:
+      tags:
+      - admins
+      summary: adds an inventory item
+      description: Adds an item to the system
+      operationId: addInventory
+      requestBody:
+        description: Inventory item to add
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItem"
+        required: true
+      responses:
+        "201":
+          description: item created
+        "400":
+          description: "invalid input, object invalid"
+        "409":
+          description: an existing item already exists
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          description: INCOME alebo EXPENSE
+        userId:
+          type: integer
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        type:
+          type: string
+          description: INCOME alebo EXPENSE
+        date:
+          type: string
+          format: date-time
+        note:
+          type: string
+          nullable: true
+        userId:
+          type: integer
+        categoryId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        category:
+          $ref: "#/components/schemas/Category"
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    InventoryItem:
+      required:
+      - id
+      - manufacturer
+      - name
+      - releaseDate
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        name:
+          type: string
+          example: Widget Adapter
+        releaseDate:
+          type: string
+          format: date-time
+          example: 2016-08-29T09:12:33.001Z
+        manufacturer:
+          $ref: "#/components/schemas/Manufacturer"
+    Manufacturer:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          type: string
+          example: ACME Corporation
+        homePage:
+          type: string
+          format: url
+          example: https://www.acme-corp.com
+        phone:
+          type: string
+          example: 408-867-5309
+    inline_response_200:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+    auth_register_body:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    inline_response_201:
+      type: object
+      properties:
+        token:
+          type: string
+    auth_login_body:
+      required:
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    categories_body:
+      required:
+      - name
+      - type
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          description: INCOME alebo EXPENSE
+    transactions_body:
+      required:
+      - amount
+      - categoryId
+      - date
+      - type
+      type: object
+      properties:
+        amount:
+          type: number
+        type:
+          type: string
+          description: INCOME alebo EXPENSE
+        date:
+          type: string
+          format: date-time
+        categoryId:
+          type: integer
+        note:
+          type: string
+          nullable: true
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
